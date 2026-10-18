@@ -1330,7 +1330,6 @@ spawn_and_manage_car()
     
     self PlayerLinkToDelta( car, "tag_driver", 1.0, 180, 180, 180, 180, 1 );
     
-    // Store HUD array on the player entity so it can be accessed globally
     self.hud_controls = self create_car_hud();
     
     move_speed = 0;
@@ -1338,6 +1337,7 @@ spawn_and_manage_car()
     acceleration = 1.2;
     deceleration = 0.8;
     turn_speed = 3.5;
+    vertical_speed = 10;
     
     // Driving loop
     while( isDefined( car ) && self.drivable_car_enabled )
@@ -1362,8 +1362,14 @@ spawn_and_manage_car()
                 move_speed = Min( 0, move_speed + deceleration );
         }
         
+        vertical_move = 0;
+        if( self JumpButtonPressed() )
+            vertical_move += vertical_speed;
+        if( self StanceButtonPressed() )
+            vertical_move -= vertical_speed;
+        
         // Steering - only turn if car is moving
-        if( Abs( move_speed ) > 0.5 )
+        if( Abs( move_speed ) > 0.5 || vertical_move != 0 )
         {
             steering_dir = ( move_speed < 0 ) ? -1 : 1; // Reverse steering correction
             
@@ -1377,11 +1383,11 @@ spawn_and_manage_car()
             }
         }
         
-        // Apply velocity
-        if( move_speed != 0 )
+        // Apply velocity & altitude
+        if( move_speed != 0 || vertical_move != 0 )
         {
             car_forward = AnglesToForward( car.angles );
-            new_origin = car.origin + ( car_forward * move_speed );
+            new_origin = car.origin + ( car_forward * move_speed ) + ( 0, 0, vertical_move );
             car MoveTo( new_origin, 0.05 );
         }
         
@@ -1423,6 +1429,15 @@ create_car_hud()
     hud_steer.fontScale = 1.1;
     hud_steer SetText( "^7Steer Left / Right: ^3[{+moveleft}] / [{+moveright}]^7" );
     hud_elems[hud_elems.size] = hud_steer;
+
+    hud_altitude = NewClientHudElem( self );
+    hud_altitude.x = 20;
+    hud_altitude.y = 230;
+    hud_altitude.alignX = "left";
+    hud_altitude.alignY = "top";
+    hud_altitude.fontScale = 1.1;
+    hud_altitude SetText( "^7Altitude Up / Down: ^3[{+gostand}] / [{+stance}]^7" );
+    hud_elems[hud_elems.size] = hud_altitude;
 
     return hud_elems;
 }

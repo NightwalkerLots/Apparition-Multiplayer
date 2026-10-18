@@ -119,6 +119,7 @@ RunMenuOptions(menu)
             self addMenu("Player Info");
                 self addOptBool(level.DisablePlayerInfo, "Disable", ::DisablePlayerInfo);
                 self addOptBool(level.IncludeIPInfo, "Include IP", ::IncludeIPInfo);
+                self addOptBool(level.FilterBotPlayers, "Filter Bot Players", ::FilterBotPlayers);
             break;
         
         case "All Players":
@@ -135,9 +136,14 @@ RunMenuOptions(menu)
 
                 foreach(player in level.players)
                 {
-                    if(!IsDefined(player.accessLevel)) //If A Player Doesn't Have A Verification Set, They Won't Show. Mainly Happens If They Are Still Connecting
+                    if(is_true(level.FilterBotPlayers) && player IsTestClient()) {
+                        player.accessLevel = undefined;
+                        continue;
+                    } 
+
+                    if(!IsDefined(player.accessLevel) && !player IsTestClient()) //If A Player Doesn't Have A Verification Set, They Won't Show. Mainly Happens If They Are Still Connecting
                         player.accessLevel = GetAccessLevels()[1];
-                    
+
                     if(player IsTestClient()) {
                         player.accessLevel = GetAccessLevels()[0];
                         self addOpt("[^2" + player.accessLevel + "^7]^0" + CleanName(player getName()), ::newMenu, "Options");

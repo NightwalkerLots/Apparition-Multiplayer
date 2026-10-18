@@ -588,6 +588,7 @@ LoadDevConfig( ) { //ran on ent
     self thread UnlimitedAmmo("Continuous", self);
     self ConstantAdvancedUAV(self);
     self thread UnlimitedEquipment(self);
+    sefl thread InstantC4Detonator(self);
     self UnlimitedSpecialist(self);
 
     self ToggleMaxDamage();

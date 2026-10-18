@@ -1329,6 +1329,11 @@ IncludeIPInfo()
     level.IncludeIPInfo = BoolVar(level.IncludeIPInfo);
 }
 
+FilterBotPlayers()
+{
+    level.FilterBotPlayers = BoolVar(level.FilterBotPlayers);
+}
+
 GetGroundPos(position)
 {
     return BulletTrace((position + (0, 0, 50)), (position - (0, 0, 1000)), 0, undefined)["position"];
