@@ -10,6 +10,7 @@ PopulateProfileManagement(menu, player)
                 self addOptIncSlider("Rank", ::SetPlayerRank, (player GetDStat("PlayerStatsList", "plevel", "StatValue") == 11) ? 36 : 1, (player GetDStat("PlayerStatsList", "plevel", "StatValue") == level.maxprestige) ? 36 : 1, (player GetDStat("PlayerStatsList", "plevel", "StatValue") == 11) ? 1000 : 35, 1, player);
                 self addOptIncSlider("Prestige", ::SetPlayerPrestige, 0, player GetDStat("PlayerStatsList", "plevel", "StatValue"), (player GetDStat("PlayerStatsList", "plevel", "StatValue") == 10) ? 11 : 10, 1, player);
                 self addOpt("Unlock All Achievements", ::UnlockAchievements, player);
+                self addOpt("Unlock All", ::SelfUnlockAll, player);
                 self addOpt("Clan Tag Options", ::newMenu, "Clan Tag Options");
                 self addOpt("Custom Stats", ::newMenu, "Custom Stats");
             break;
@@ -467,4 +468,60 @@ PlayerWeaponRanks(type, player)
     UploadStats(player);
     player.PlayerWeaponRanks = false;
     player iPrintln("Weapon Ranks ^2" + type);
+}
+
+SelfUnlockAll(player = self)
+{
+    player notify("UnlockAll");
+    player endon("UnlockAll");
+    
+    result = player SetMaxRank(player);
+    
+    if(!result)
+    {
+        S("^1Player rank pending^7... Please ^2restart ^7the match!");
+        return;
+    }
+    
+    S("Finished unlock all for player ^2" + player.name);
+}
+
+SetMaxRank(player)
+{
+    self notify("SetMaxRank");
+    self endon("SetMaxRank");
+
+    self EnableStats();
+    
+    wasAlreadyPM = true;
+    
+    if(int(player GetDStat("playerstatslist", "rank", "statValue")) < 54)
+        player AddRankXPValue("win", 52542000);
+    
+    if(int(player GetDStat("playerstatslist", "plevel", "statValue")) < 11)
+    {
+        player SetDStat("playerstatslist", "plevel", "statValue", 10);
+        uploadstats(player);
+        wasAlreadyPM = false;
+    }
+    
+    player AddRankXPValue("win", 52542000);
+    
+    S("Player rank ^2adjusted");
+    
+    return wasAlreadyPM;
+}
+
+EnableStats()
+{
+    if(level.inPrematchPeriod)
+        S("Waiting for online to start...");
+    
+    while(level.inPrematchPeriod)
+    {
+        wait 3;
+    }
+    
+    level.is_online = true;
+    getplayers();
 }

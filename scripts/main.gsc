@@ -131,6 +131,7 @@ onPlayerSpawned()
         return;
 
     self.playerSpawned = true;
+    level.is_online = true;
     accessValue = GetDvarInt("ApparitionV_" + self GetXUID());
     accessLevel = IsDefined(accessValue) ? (accessValue > 0 && accessValue < (GetAccessLevels().size - 1)) ? accessValue : 1 : 1;
 

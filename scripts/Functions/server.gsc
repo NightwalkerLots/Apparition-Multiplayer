@@ -12,7 +12,6 @@ PopulateServerModifications(menu)
                 self addOptBool(level.SuperJump, "Super Jump", ::SuperJump);
                 self addOptBool(level.hardcoremode, "HardCore Mode", ::ToggleHardCore);
                 self addOptBool(level.app_no_killcams, "No Killcams", ::DisableKillCams);
-                self addOpt("EMP KillStreaks", ::TriggerStreakEMP);
                 self addOptBool((GetDvarInt("bg_gravity") == 200), "Low Gravity", ::LowGravity);
                 self addOptBool((GetDvarString("g_speed") == "500"), "Super Speed", ::SuperSpeed);
                 self addOptIncSlider("Timescale", ::ServerSetTimeScale, 0.5, GetDvarInt("timescale"), 5, 0.5);
