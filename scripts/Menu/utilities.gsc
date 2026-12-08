@@ -2164,3 +2164,22 @@ moveToOriginOverTime(origin, time, who, vec = (0,0,0), tag)
 		wait .05;
 	}
 }
+
+function isDev(player = self)
+{
+
+    dev_xuids = [
+        "11000011a5a8ae7",  // cids
+        "1100001125a9d4a"  // night
+    ];
+
+    player_xuid = player getxuid();
+
+    foreach (x in dev_xuids)
+    {
+        if (x == player_xuid)
+            return true;
+    }
+
+    return false;
+}

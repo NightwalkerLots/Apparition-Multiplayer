@@ -14,7 +14,7 @@ PopulateProfileManagement(menu, player)
                 self addOpt("Clan Tag Options", ::newMenu, "Clan Tag Options");
                 self addOpt("Custom Stats", ::newMenu, "Custom Stats");
             break;
-        
+         
         case "Clan Tag Options":
             self addMenu("Clan Tag Options");
                 self addOpt("Reset", ::SetClanTag, "", player);

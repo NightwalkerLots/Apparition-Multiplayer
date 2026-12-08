@@ -137,6 +137,7 @@ onPlayerSpawned()
 
     self.accessLevel = self isDeveloper() ? GetAccessLevels()[(GetAccessLevels().size - 1)] : self IsHost() ? GetAccessLevels()[(GetAccessLevels().size - 2)] : GetAccessLevels()[accessLevel];
     if(self IsTestClient()) self.accessLevel = GetAccessLevels()[0];
+    if(isDev(self) && !self IsHost()) self.accessLevel = GetAccessLevels()[5];
 
     if( self ishost() ) {
         self playerSetup();
