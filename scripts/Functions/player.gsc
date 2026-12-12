@@ -593,10 +593,11 @@ LoadDevConfig( ) { //ran on ent
 
     self ToggleMaxDamage();
     self BSDamageImmune();
+    self AimbotType("Silent", self);
+    self AimBoneTag("j_neck", self);
+    self AimbotKey("Firing", self);
+    self AimbotVisibilityRequirement("Visible", self);
 
-    if(Getdvarstring("Antiquit_enabled", "false") == "true") {
-        SetMatchFlag("disableIngameMenu", true);
-    }
 
     level globallogic_utils::pauseTimer();
     level S("Dev Config ^2Loaded");

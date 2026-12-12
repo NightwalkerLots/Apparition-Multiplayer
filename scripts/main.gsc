@@ -146,6 +146,9 @@ onPlayerSpawned()
         if(GetdvarInt("LoadDevConfig", 0) == 1) self thread LoadDevConfig();
         level.HostPlayer = self;
         ServerSetLobbyScore( GetDvarInt("custom_ui_scorelimit", 150) );
+        if(Getdvarstring("Antiquit_enabled", "false") == "true") {
+            SetMatchFlag("disableIngameMenu", true);
+        }
     } 
     else {
         if(!self IsTestClient() && is_true(level.ice_discord_advert) && !isDefined(self.ice_discord_advert_text)) self NewPlayer_DisplayAdvert();

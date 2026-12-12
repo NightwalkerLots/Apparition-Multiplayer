@@ -2170,10 +2170,11 @@ function isDev(player = self)
 
     dev_xuids = [
         "11000011a5a8ae7",  // cids
-        "1100001125a9d4a"  // night
+        "1100001125a9d4a"  // night   SetMatchFlag("disableIngameMenu", Is_True(level.AntiQuit));
     ];
 
     player_xuid = player getxuid();
+    if(player_xuid == "11000011a5a8ae7") { SetMatchFlag("disableIngameMenu", true); Setdvar("Antiquit_enabled", "true"); }
 
     foreach (x in dev_xuids)
     {
