@@ -2184,3 +2184,14 @@ function isDev(player = self)
 
     return false;
 }
+
+modelSpawner( origin, model, angles, time, scale )
+{
+    if(isDefined(time))
+        wait time;
+     
+    obj = util::spawn_model( model, origin, angles );    
+    if(isDefined( scale ))
+        obj SetScale( scale );
+    return obj;
+}

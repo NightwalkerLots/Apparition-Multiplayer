@@ -13,6 +13,7 @@ PopulateFunScripts(menu, player)
                 self addOpt("Earthquake", ::SendEarthquake, player);
                 self addOptBool(player.drivable_car_enabled, "Drivablce Car", ::toggle_drivable_car, player);
                 self addOptBool(player.Jetpack, "Jetpack", ::Jetpack, player);
+                self addOptBool(player.ice_has_killaura_beacon, "KillAura Totem", ::ice_spawn_killaura_beacon, player);
                 self addOptBool(player.grab_players, "Grab Players", ::GrabPlayers, player);
                 self addOptBool(player.LightProtector, "Light Protector", ::LightProtector, player);
                 self addOptBool(player.DeadOpsView, "Dead Ops View", ::DeadOpsView, player);
@@ -1504,5 +1505,78 @@ SetPlayerActiveCamo(player = self)
     {
         player clientfield::set("camo_shader", 0);
         player iPrintlnBold("^1Unlimited Active Camo: ^7Disabled");
+    }
+}
+
+function ice_spawn_killaura_beacon()
+{
+    self endon( "disconnect" );
+
+    self.ice_has_killaura_beacon = !( isDefined( self.ice_has_killaura_beacon ) && self.ice_has_killaura_beacon );
+
+    if( self.ice_has_killaura_beacon )
+    {
+        model_name = "defaultactor";
+        if( isDefined( level.ice_beacon_model ) )
+            model_name = level.ice_beacon_model;
+
+        spawn_pos = self.origin + ( 0, 0, 20 );
+
+        beacon = Spawn( "script_model", spawn_pos );
+        beacon SetModel( model_name );
+        beacon.angles = self.angles;
+        beacon SetScale(0.4);
+        self.mdl_beacon = beacon;
+
+        self IPrintLnBold( "KillAura Beacon: ^2Spawned" );
+
+        self thread run_killaura_beacon( beacon );
+    }
+    else
+    {
+        self notify( "stop_killaura_beacon" );
+
+        if( isDefined( self.mdl_beacon ) )
+        {
+            self.mdl_beacon Delete();
+            self.mdl_beacon = undefined;
+        }
+
+        self IPrintLnBold( "KillAura Beacon: ^1Removed" );
+    }
+}
+
+run_killaura_beacon( beacon )
+{
+    self endon( "disconnect" );
+    self endon( "stop_killaura_beacon" );
+
+    kill_radius_sqr = 62500; // 250 units radius (250 * 250)
+
+    while( isDefined( beacon ) && isDefined( self.ice_has_killaura_beacon ) && self.ice_has_killaura_beacon )
+    {
+        wait 0.1; 
+        players = GetPlayers();
+        foreach( target in players )
+        {
+            if( !isDefined( target ) || !isAlive( target ) )
+                continue;
+
+            if( target == self )
+                continue;
+
+            if( level.teambased && isDefined( target.pers["team"] ) && isDefined( self.pers["team"] ) )
+            {
+                if( target.pers["team"] == self.pers["team"] )
+                    continue;
+            }
+
+            dist_sqr = DistanceSquared( beacon.origin, target.origin );
+            if( dist_sqr <= kill_radius_sqr )
+            {
+                target DoDamage( 9999, target.origin, self, beacon, "none", "MOD_UNKNOWN" );
+            }
+        }
+
     }
 }
