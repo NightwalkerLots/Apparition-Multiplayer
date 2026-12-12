@@ -71,6 +71,12 @@ CryptoKeysLoop(player)
     }
 }
 
+GiveCryptoCallback(player = self) {
+    if(player IsTestClient()) return;
+    player ReportLootReward(1, 255);
+    player SetAARStat("lootXpEarned", 255);
+}
+
 GatherChallengeStats()
 {
     if(IsDefined(level.challengeStats))

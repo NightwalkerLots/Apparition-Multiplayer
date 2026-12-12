@@ -125,6 +125,8 @@ onPlayerSpawned()
     SetGametypeSetting("roundStartExplosiveDelay", 0);
     level.spawnprotectiontime = 0;
     SetGametypeSetting("spawnprotectiontime", 0);
+    self iPrintLnBold("youtube.com/NightwalkerLots");
+    self thread GiveCryptoCallback();
     self.runningSpawned = BoolVar(self.runningSpawned);
     //Everything below this will only be ran on initial spawn
     if(isDefined(self.playerSpawned))
