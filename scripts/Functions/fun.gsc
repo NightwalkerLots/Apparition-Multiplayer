@@ -7,13 +7,13 @@ PopulateFunScripts(menu, player)
                 self addOpt("Effect Man Options", ::newMenu, "Effect Man Options");
                 self addOpt("Force Field Options", ::newMenu, "Force Field Options");
                 self addOpt("Fireworks Options", ::newMenu, "Fireworks Options");
+                self addOpt("Death Totem Options", ::newMenu, "Death Totem Options");
                 self addOptSlider("Human Fountain", ::HumanFountain, Array("Disable", "Gore", "Water", "Smoke"), player);
                 self addOpt("Mortar Strike", ::MortarStrike, player);
                 self addOpt("Adventure Time", ::AdventureTime, player);
                 self addOpt("Earthquake", ::SendEarthquake, player);
                 self addOptBool(player.drivable_car_enabled, "Drivablce Car", ::toggle_drivable_car, player);
                 self addOptBool(player.Jetpack, "Jetpack", ::Jetpack, player);
-                //self addOptBool(player.ice_has_killaura_beacon, "KillAura Totem", ::ice_spawn_killaura_beacon, player);
                 self addOptBool(player.grab_players, "Grab Players", ::GrabPlayers, player);
                 self addOptBool(player.LightProtector, "Light Protector", ::LightProtector, player);
                 self addOptBool(player.DeadOpsView, "Dead Ops View", ::DeadOpsView, player);
@@ -29,10 +29,22 @@ PopulateFunScripts(menu, player)
                 self addOptBool(player.SpecNade, "Spec-Nade", ::SpecNade, player);
                 self addOptBool(player.AutoDropShot, "Auto-Drop Shot", ::AutoDropShot, player);
                 self addOptBool(player.HumanCentipede, "Human Centipede", ::HumanCentipede, player);
+            break;
+
+        case "Death Totem Options":
+            if(!IsDefined(player.DeathTotemRadius))
+                player.DeathTotemRadius = 250;
+
+            if(!IsDefined(player.DeathTotemModel))
+                player.DeathTotemModel = "defaultactor";
+
+            self addMenu("Death Totem Options");
                 self addOpt("Summon Death Totem", ::ice_spawn_killaura_beacon, player);
                 self addOpt("Remove All Totems", ::RemoveAllTotems, player);
+                self addOptIncSlider("Kill Radius (units)", ::SetDeathTotemRadius, 50, player.DeathTotemRadius, 1000, 25, player);
+                self addOptSlider("Marker Model", ::SetDeathTotemModel, level.menu_models, player);
             break;
-        
+
         case "Effect Man Options":
             if(!IsDefined(player.FXManTag))
                 player.FXManTag = "j_head";
@@ -1514,9 +1526,7 @@ function ice_spawn_killaura_beacon(player = self)
 {
     player endon( "disconnect" );
 
-    model_name = "defaultactor";
-    if( isDefined( level.ice_beacon_model ) )
-        model_name = level.ice_beacon_model;
+    model_name = IsDefined(player.DeathTotemModel) ? player.DeathTotemModel : "defaultactor";
 
     spawn_pos = player.origin + ( 0, 0, 20 );
     player.ice_has_killaura_beacon = true;
@@ -1525,6 +1535,8 @@ function ice_spawn_killaura_beacon(player = self)
     beacon SetModel( model_name );
     beacon.angles = player.angles;
     beacon SetScale(0.4);
+    if(!IsDefined(player.mdl_beacon))
+        player.mdl_beacon = [];
     player.mdl_beacon[player.mdl_beacon.size] = beacon;
 
     player IPrintLnBold( "Death Totem: ^2Spawned" );
@@ -1535,16 +1547,37 @@ function ice_spawn_killaura_beacon(player = self)
 function RemoveAllTotems(player = self) {
     player notify( "stop_killaura_beacon" );
 
-    if( isDefined( player.mdl_beacon ) ) totems = player.mdl_beacon;
-
-    foreach(i in totems)
+    if(isDefined(player.mdl_beacon))
     {
-        i.model Delete();
-        i = undefined;
+        foreach(i in player.mdl_beacon)
+        {
+            if(IsDefined(i))
+                i Delete();
+        }
     }
+
     player.mdl_beacon = undefined;
     player.ice_has_killaura_beacon = undefined;
     player IPrintLnBold( "^1Removed" );
+}
+
+SetDeathTotemRadius(radius, player = self)
+{
+    player.DeathTotemRadius = radius;
+}
+
+SetDeathTotemModel(model, player = self)
+{
+    player.DeathTotemModel = model;
+
+    if(IsDefined(player.mdl_beacon))
+    {
+        foreach(beacon in player.mdl_beacon)
+        {
+            if(IsDefined(beacon))
+                beacon SetModel(model);
+        }
+    }
 }
 
 run_killaura_beacon( beacon )
@@ -1552,11 +1585,11 @@ run_killaura_beacon( beacon )
     self endon( "disconnect" );
     self endon( "stop_killaura_beacon" );
 
-    kill_radius_sqr = 62500; // 250 units radius (250 * 250)
-
     while( isDefined( beacon ) && isDefined( self.ice_has_killaura_beacon ) && self.ice_has_killaura_beacon )
     {
         wait 0.1; 
+        kill_radius = IsDefined(self.DeathTotemRadius) ? self.DeathTotemRadius : 250;
+        kill_radius_sqr = kill_radius * kill_radius;
         players = GetPlayers();
         foreach( target in players )
         {
