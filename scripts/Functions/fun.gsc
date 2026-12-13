@@ -8,6 +8,7 @@ PopulateFunScripts(menu, player)
                 self addOpt("Force Field Options", ::newMenu, "Force Field Options");
                 self addOpt("Fireworks Options", ::newMenu, "Fireworks Options");
                 self addOpt("Death Totem Options", ::newMenu, "Death Totem Options");
+                self addOpt("Ferris Wheel Options", ::newMenu, "Ferris Wheel Options");
                 self addOptSlider("Human Fountain", ::HumanFountain, Array("Disable", "Gore", "Water", "Smoke"), player);
                 self addOpt("Mortar Strike", ::MortarStrike, player);
                 self addOpt("Adventure Time", ::AdventureTime, player);
@@ -29,6 +30,25 @@ PopulateFunScripts(menu, player)
                 self addOptBool(player.SpecNade, "Spec-Nade", ::SpecNade, player);
                 self addOptBool(player.AutoDropShot, "Auto-Drop Shot", ::AutoDropShot, player);
                 self addOptBool(player.HumanCentipede, "Human Centipede", ::HumanCentipede, player);
+            break;
+
+        case "Ferris Wheel Options":
+            self addMenu("Ferris Wheel Options");
+                self addOpt("Spawn Ferris Wheel", ::SpawnFerrisWheel, player);
+                self addOpt("Ride Ferris Wheel", ::RideFerrisWheel, player, player);
+                self addOpt("Remove Ferris Wheel", ::RemoveFerrisWheel, player);
+                self addOpt("Force Player To Ride", ::newMenu, "Ferris Wheel Players");
+            break;
+
+        case "Ferris Wheel Players":
+            self addMenu("Ferris Wheel Players");
+                foreach(target in GetPlayers())
+                {
+                    if(!IsDefined(target) || !IsPlayer(target) || !IsAlive(target))
+                        continue;
+
+                    self addOpt(CleanName(target GetName()), ::RideFerrisWheel, target, player);
+                }
             break;
 
         case "Death Totem Options":
@@ -260,6 +280,209 @@ AdventureTime(player)
 SendEarthquake(player)
 {
     Earthquake(1, 15, player.origin, 750);
+}
+
+SpawnFerrisWheel(player = self)
+{
+    if(IsDefined(player.FerrisWheelActive))
+        return player IPrintLnBold("^1A Ferris wheel is already spawned");
+
+    radius = 240;
+    yaw = player.angles[1];
+    forward = AnglesToForward((0, yaw, 0));
+    right = AnglesToRight((0, yaw, 0));
+    center = player.origin + (forward * 160) + (0, 0, radius + 20);
+    player.FerrisWheelActive = true;
+    player.FerrisWheelCenter = center;
+    player.FerrisWheelRight = right;
+    player.FerrisWheelYaw = yaw;
+    player.FerrisWheelAngle = 0;
+    player.FerrisWheelSeats = [];
+    player.FerrisWheelSpokes = [];
+    player.FerrisWheelModels = [];
+    player.FerrisWheelRiders = [];
+
+    for(i = 0; i < 8; i++)
+    {
+        angle = i * 45;
+        seat = SpawnScriptModel(FerrisWheelPosition(center, right, angle, radius), "wpn_t7_care_package_world", (0, yaw, 0));
+        if(!IsDefined(seat))
+        {
+            player RemoveFerrisWheel();
+            return player IPrintLnBold("^1Unable to spawn Ferris wheel");
+        }
+
+        seat SetScale(0.55);
+        player.FerrisWheelSeats[player.FerrisWheelSeats.size] = seat;
+        player.FerrisWheelModels[player.FerrisWheelModels.size] = seat;
+
+        spoke = SpawnScriptModel(FerrisWheelPosition(center, right, angle, radius * 0.5), "wpn_t7_care_package_world", (0, yaw, 0));
+        if(!IsDefined(spoke))
+        {
+            player RemoveFerrisWheel();
+            return player IPrintLnBold("^1Unable to spawn Ferris wheel");
+        }
+
+        spoke SetScale(0.35);
+        player.FerrisWheelSpokes[player.FerrisWheelSpokes.size] = spoke;
+        player.FerrisWheelModels[player.FerrisWheelModels.size] = spoke;
+    }
+
+    hub = SpawnScriptModel(center, "wpn_t7_care_package_world", (0, yaw, 0));
+    if(!IsDefined(hub))
+    {
+        player RemoveFerrisWheel();
+        return player IPrintLnBold("^1Unable to spawn Ferris wheel");
+    }
+
+    hub SetScale(0.7);
+    player.FerrisWheelModels[player.FerrisWheelModels.size] = hub;
+    player thread RotateFerrisWheel();
+    player IPrintLnBold("^2Ferris wheel spawned. Select Ride Ferris Wheel to board");
+}
+
+RideFerrisWheel(player = self, wheelOwner = self)
+{
+    if(!IsDefined(wheelOwner.FerrisWheelActive) || !IsDefined(wheelOwner.FerrisWheelSeats))
+        return player IPrintLnBold("^1Spawn a Ferris wheel first");
+
+    if(!IsAlive(player))
+        return player IPrintLnBold("^1You must be alive to ride the Ferris wheel");
+
+    if(player isPlayerLinked())
+        return player IPrintLnBold("^1You are already linked to an entity");
+
+    nearestSeat = undefined;
+    nearestDistance = undefined;
+    foreach(seat in wheelOwner.FerrisWheelSeats)
+    {
+        if(!IsDefined(seat))
+            continue;
+
+        distance = DistanceSquared(player.origin, seat.origin);
+        if(!IsDefined(nearestDistance) || distance < nearestDistance)
+        {
+            nearestSeat = seat;
+            nearestDistance = distance;
+        }
+    }
+
+    if(!IsDefined(nearestSeat))
+        return player IPrintLnBold("^1No Ferris wheel seats are available");
+
+    player SetOrigin(nearestSeat.origin + (0, 0, 55));
+    player PlayerLinkTo(nearestSeat);
+    player.FerrisWheelRiding = true;
+    player.FerrisWheelOwner = wheelOwner;
+    player.FerrisWheelSeat = nearestSeat;
+
+    activeRiders = [];
+    foreach(rider in wheelOwner.FerrisWheelRiders)
+    {
+        if(IsDefined(rider) && IsDefined(rider.FerrisWheelRiding) && rider.FerrisWheelRiding && IsDefined(rider.FerrisWheelOwner) && rider.FerrisWheelOwner == wheelOwner)
+            activeRiders[activeRiders.size] = rider;
+    }
+    activeRiders[activeRiders.size] = player;
+    wheelOwner.FerrisWheelRiders = activeRiders;
+
+    player thread WatchFerrisWheelRide(nearestSeat, wheelOwner);
+    player IPrintLnBold("^2Riding Ferris wheel. Press [{+melee}] to get off");
+}
+
+WatchFerrisWheelRide(seat, wheelOwner)
+{
+    self endon("disconnect");
+
+    while(self isInMenu())
+        wait 0.05;
+
+    while(self MeleeButtonPressed())
+        wait 0.05;
+
+    while(IsDefined(self.FerrisWheelRiding) && self.FerrisWheelRiding && IsDefined(wheelOwner.FerrisWheelActive) && IsDefined(seat) && IsAlive(self))
+    {
+        if(self MeleeButtonPressed())
+            break;
+
+        wait 0.05;
+    }
+
+    if(IsDefined(self.FerrisWheelRiding) && self.FerrisWheelRiding)
+    {
+        self Unlink();
+        if(IsAlive(self) && IsDefined(seat))
+            self SetOrigin(seat.origin + (0, 0, 55));
+        self.FerrisWheelRiding = undefined;
+        self.FerrisWheelOwner = undefined;
+        self.FerrisWheelSeat = undefined;
+    }
+}
+
+RemoveFerrisWheel(player = self)
+{
+    if(!IsDefined(player.FerrisWheelModels))
+        return player IPrintLnBold("^1No Ferris wheel is spawned");
+
+    player.FerrisWheelActive = undefined;
+    if(IsDefined(player.FerrisWheelRiders))
+    {
+        foreach(rider in player.FerrisWheelRiders)
+        {
+            if(!IsDefined(rider) || !IsDefined(rider.FerrisWheelRiding) || !rider.FerrisWheelRiding || !IsDefined(rider.FerrisWheelOwner) || rider.FerrisWheelOwner != player)
+                continue;
+
+            rider Unlink();
+            if(IsAlive(rider) && IsDefined(rider.FerrisWheelSeat))
+                rider SetOrigin(rider.FerrisWheelSeat.origin + (0, 0, 55));
+            rider.FerrisWheelRiding = undefined;
+            rider.FerrisWheelOwner = undefined;
+            rider.FerrisWheelSeat = undefined;
+        }
+    }
+    player notify("StopFerrisWheelRotation");
+
+    foreach(model in player.FerrisWheelModels)
+    {
+        if(IsDefined(model))
+            model Delete();
+    }
+
+    player.FerrisWheelModels = undefined;
+    player.FerrisWheelSeats = undefined;
+    player.FerrisWheelSpokes = undefined;
+    player.FerrisWheelCenter = undefined;
+    player.FerrisWheelRight = undefined;
+    player.FerrisWheelAngle = undefined;
+    player.FerrisWheelRiders = undefined;
+    player IPrintLnBold("^1Ferris wheel removed");
+}
+
+RotateFerrisWheel()
+{
+    self endon("disconnect");
+    self endon("StopFerrisWheelRotation");
+
+    radius = 240;
+    while(IsDefined(self.FerrisWheelActive))
+    {
+        self.FerrisWheelAngle += 1.5;
+        if(self.FerrisWheelAngle >= 360)
+            self.FerrisWheelAngle -= 360;
+
+        for(i = 0; i < self.FerrisWheelSeats.size; i++)
+        {
+            angle = self.FerrisWheelAngle + (i * 45);
+            self.FerrisWheelSeats[i].origin = FerrisWheelPosition(self.FerrisWheelCenter, self.FerrisWheelRight, angle, radius);
+            self.FerrisWheelSpokes[i].origin = FerrisWheelPosition(self.FerrisWheelCenter, self.FerrisWheelRight, angle, radius * 0.5);
+        }
+
+        wait 0.1;
+    }
+}
+
+FerrisWheelPosition(center, right, angle, radius)
+{
+    return center + (right * (Cos(angle) * radius)) + (0, 0, Sin(angle) * radius);
 }
 
 HumanFountain(type, player)

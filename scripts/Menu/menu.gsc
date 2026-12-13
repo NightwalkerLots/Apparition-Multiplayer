@@ -213,6 +213,8 @@ MenuOptionsPlayer(menu, player)
             break;
         
         case "Fun Scripts":
+        case "Ferris Wheel Options":
+        case "Ferris Wheel Players":
         case "Death Totem Options":
         case "Effect Man Options":
         case "Force Field Options":
