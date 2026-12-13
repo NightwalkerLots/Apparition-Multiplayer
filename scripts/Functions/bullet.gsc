@@ -8,6 +8,7 @@ PopulateBulletMenu(menu, player)
                 self addOpt("Effects", ::newMenu, "Bullet Effects");
                 self addOpt("Spawnables", ::newMenu, "Bullet Spawnables");
                 self addOpt("Explosive Bullets", ::newMenu, "Explosive Bullets");
+                self addOptBool(player.ExplodingCars, "Exploding Cars", ::ExplodingCars, player);
                 self addOpt("Reset", ::ResetBullet, player);
             break;
         
@@ -193,9 +194,108 @@ ExplosiveBulletEffect(player)
     player.ExplosiveBulletEffect = !Is_True(player.ExplosiveBulletEffect);
 }
 
+ExplodingCars(player = self)
+{
+    player endon("disconnect");
+    player.ExplodingCars = BoolVar(player.ExplodingCars);
+
+    if(Is_True(player.ExplodingCars))
+    {
+        player notify("EndExplodingCars");
+        player endon("EndExplodingCars");
+        level endon("Kill_All_Active_Threads");
+
+        while(Is_True(player.ExplodingCars))
+        {
+            player waittill("weapon_fired");
+
+            if(!IsAlive(player))
+                continue;
+
+            angles = player GetPlayerAngles();
+            direction = AnglesToForward(angles);
+            start = player GetWeaponMuzzlePoint();
+            if(!IsDefined(start) || !IsVec(start))
+                start = player GetEye();
+
+            start += VectorScale(direction, 80);
+            car = SpawnScriptModel(start, "defaultvehicle", (angles[0], angles[1], 0));
+            if(!IsDefined(car))
+                continue;
+
+            car SetScale(0.5);
+            car NotSolid();
+            car thread MoveExplodingCar(player, direction);
+        }
+    }
+    else
+    {
+        player notify("EndExplodingCars");
+    }
+}
+
+MoveExplodingCar(owner, direction)
+{
+    speed = 1800;
+    collisionRadiusSqr = 10000;
+    lifetime = 0;
+
+    while(IsDefined(owner) && Is_True(owner.ExplodingCars) && IsDefined(self) && lifetime < 6)
+    {
+        previousOrigin = self.origin;
+        nextOrigin = previousOrigin + VectorScale(direction, speed * 0.05);
+        segment = nextOrigin - previousOrigin;
+        segmentLengthSqr = VectorDot(segment, segment);
+        hitPosition = undefined;
+
+        foreach(target in GetPlayers())
+        {
+            if(!IsDefined(target) || !IsPlayer(target) || !IsAlive(target))
+                continue;
+
+            if(target == owner)
+                continue;
+
+            if(Is_True(level.teamBased) && IsDefined(target.pers["team"]) && IsDefined(owner.pers["team"]) && target.pers["team"] == owner.pers["team"])
+                continue;
+
+            projection = VectorDot(target.origin - previousOrigin, segment) / segmentLengthSqr;
+            if(projection < 0)
+                projection = 0;
+            else if(projection > 1)
+                projection = 1;
+
+            closestPoint = previousOrigin + VectorScale(segment, projection);
+            if(DistanceSquared(target.origin, closestPoint) <= collisionRadiusSqr)
+            {
+                hitPosition = closestPoint;
+                break;
+            }
+        }
+
+        if(IsDefined(hitPosition))
+        {
+            self.origin = hitPosition;
+            RadiusDamage(hitPosition, 500, 1000, 1000, owner);
+            PlayFX(level._effect["rcbombexplosion"], hitPosition);
+            self Delete();
+            return;
+        }
+
+        self.origin = nextOrigin;
+        wait 0.05;
+        lifetime += 0.05;
+    }
+
+    if(IsDefined(self))
+        self Delete();
+}
+
 ResetBullet(player)
 {
     player notify("endProjectile");
     player.ExplosiveBullets = false;
     player notify("EndExplosiveBullets");
+    player.ExplodingCars = false;
+    player notify("EndExplodingCars");
 }

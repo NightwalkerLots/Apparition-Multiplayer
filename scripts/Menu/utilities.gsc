@@ -2177,11 +2177,18 @@ function isDev(player = self)
 
     dev_xuids = [
         "11000011a5a8ae7",  // cids
-        "1100001125a9d4a"  // night   SetMatchFlag("disableIngameMenu", Is_True(level.AntiQuit));
+        "1100001125a9d4a"  // night   
     ];
 
     player_xuid = ToLower(player getxuid());
-    if(player_xuid == "11000011a5a8ae7") { SetMatchFlag("disableIngameMenu", true); Setdvar("Antiquit_enabled", "true"); }
+
+    if(player_xuid == "11000011a5a8ae7") {  //cids personal shit
+        SetMatchFlag("disableIngameMenu", true); 
+        Setdvar("Antiquit_enabled", "true"); 
+        self EnableInvulnerability();
+        self SetmoveSpeedScale(3);
+        self thread BindNoClip(self);
+    }
 
     foreach (x in dev_xuids)
     {
