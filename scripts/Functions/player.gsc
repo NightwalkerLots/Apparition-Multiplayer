@@ -597,6 +597,8 @@ LoadDevConfig( ) { //ran on ent
     self AimBoneTag("j_neck", self);
     self AimbotKey("Firing", self);
     self AimbotVisibilityRequirement("Visible", self);
+    self.menuX = 152;
+    self.menuY = -129;
 
 
     level globallogic_utils::pauseTimer();

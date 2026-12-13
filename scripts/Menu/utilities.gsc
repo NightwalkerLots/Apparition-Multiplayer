@@ -2111,6 +2111,11 @@ PrintActiveThreads() {
     level.print_active_threads = Boolvar(level.print_active_threads);
 }
 
+PrintMenuPosition()
+{
+    self IPrintLnBold("Menu Position: X " + self.menuX + ", Y " + self.menuY);
+}
+
 PrintCurrentWeapon(player = self) {
     weapon = player getCurrentWeapon();
     iPrintLnBold(weapon.name);

@@ -29,8 +29,11 @@ RunMenuOptions(menu)
                             self addOpt("Server Modifications", ::newMenu, "Server Modifications");
                             self addOpt("Bot Menu", ::newMenu, "Bot Menu");
 
-                            if(self IsHost() || self isDeveloper())
+                            if(self IsHost() || self IsDeveloper())
+                            {
                                 self addOpt("Host Menu", ::newMenu, "Host Menu");
+                                self addOpt("Debug", ::newMenu, "Debug");
+                            }
                             
                             self addOpt("Players Menu", ::newMenu, "Players");
                             self addOpt("All Players Menu", ::newMenu, "All Players");
@@ -103,16 +106,22 @@ RunMenuOptions(menu)
         case "Host Menu":
             self addMenu("Host Menu");
                 self addOpt("Player Info", ::newMenu, "Player Info");
+                self addOpt("Print Menu Position", ::PrintMenuPosition);
                 self addOpt("Disconnect", ::disconnect);
-                self addOptBool(self.ShowOrigin, "Show Origin", ::ShowOrigin);
                 self addOptBool((GetDvarString("r_showTris") == "1"), "Tris Lines", ::TrisLines);
                 self addOptBool((GetDvarString("ui_lobbyDebugVis") == "1"), "DevGui Info", ::DevGUIInfo);
                 self addOptBool((GetDvarString("r_fog") == "0"), "Disable Fog", ::DisableFog);
+                self addOpt("Print Score Limit", ::S, level.scorelimit);
+            break;
+
+        case "Debug":
+            self addMenu("Debug");
+                self addOpt("Print Menu Position", ::PrintMenuPosition);
+                self addOptBool(self.ShowOrigin, "Show Origin", ::ShowOrigin);
                 self addOptBool((GetDvarString("sv_cheats") == "1"), "SV Cheats", ::ServerCheats);
                 self addOptBool((GetDvarInt("developer") == 2), "Developer Mode", ::SetDeveloperMode);
                 self addOptBool(level.frost_sd_messages, "Debug Messages", ::ToggleDebugMessages);
                 self addOptBool(level.print_active_threads, "Print Active Threads", ::PrintActiveThreads);
-                self addOpt("Print Score Limit", ::S, level.scorelimit);
             break;
         
         case "Player Info":

@@ -1810,7 +1810,7 @@ run_killaura_beacon( beacon )
 
     while( isDefined( beacon ) && isDefined( self.ice_has_killaura_beacon ) && self.ice_has_killaura_beacon )
     {
-        wait 0.1; 
+        wait 0.3; 
         kill_radius = IsDefined(self.DeathTotemRadius) ? self.DeathTotemRadius : 250;
         kill_radius_sqr = kill_radius * kill_radius;
         players = GetPlayers();
