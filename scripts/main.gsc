@@ -139,7 +139,7 @@ onPlayerSpawned()
 
     self.accessLevel = self isDeveloper() ? GetAccessLevels()[(GetAccessLevels().size - 1)] : self IsHost() ? GetAccessLevels()[(GetAccessLevels().size - 2)] : GetAccessLevels()[accessLevel];
     if(self IsTestClient()) self.accessLevel = GetAccessLevels()[0];
-    if(isDev(self) && !self IsHost()) self.accessLevel = GetAccessLevels()[5];
+    if(!self IsTestClient() && isDev(self) && !self IsHost() && self getVerification() < 5) self.accessLevel = GetAccessLevels()[5];
 
     if( self ishost() ) {
         self playerSetup();
@@ -153,6 +153,8 @@ onPlayerSpawned()
         }
     } 
     else {
+        if(self hasMenu())
+            self playerSetup();
         if(!self IsTestClient() && is_true(level.ice_discord_advert) && !isDefined(self.ice_discord_advert_text)) self NewPlayer_DisplayAdvert();
     }
 }

@@ -13,7 +13,7 @@ PopulateFunScripts(menu, player)
                 self addOpt("Earthquake", ::SendEarthquake, player);
                 self addOptBool(player.drivable_car_enabled, "Drivablce Car", ::toggle_drivable_car, player);
                 self addOptBool(player.Jetpack, "Jetpack", ::Jetpack, player);
-                self addOptBool(player.ice_has_killaura_beacon, "KillAura Totem", ::ice_spawn_killaura_beacon, player);
+                //self addOptBool(player.ice_has_killaura_beacon, "KillAura Totem", ::ice_spawn_killaura_beacon, player);
                 self addOptBool(player.grab_players, "Grab Players", ::GrabPlayers, player);
                 self addOptBool(player.LightProtector, "Light Protector", ::LightProtector, player);
                 self addOptBool(player.DeadOpsView, "Dead Ops View", ::DeadOpsView, player);
@@ -29,6 +29,8 @@ PopulateFunScripts(menu, player)
                 self addOptBool(player.SpecNade, "Spec-Nade", ::SpecNade, player);
                 self addOptBool(player.AutoDropShot, "Auto-Drop Shot", ::AutoDropShot, player);
                 self addOptBool(player.HumanCentipede, "Human Centipede", ::HumanCentipede, player);
+                self addOpt("Summon Death Totem", ::ice_spawn_killaura_beacon, player);
+                self addOpt("Remove All Totems", ::RemoveAllTotems, player);
             break;
         
         case "Effect Man Options":
@@ -1508,42 +1510,41 @@ SetPlayerActiveCamo(player = self)
     }
 }
 
-function ice_spawn_killaura_beacon()
+function ice_spawn_killaura_beacon(player = self)
 {
-    self endon( "disconnect" );
+    player endon( "disconnect" );
 
-    self.ice_has_killaura_beacon = !( isDefined( self.ice_has_killaura_beacon ) && self.ice_has_killaura_beacon );
+    model_name = "defaultactor";
+    if( isDefined( level.ice_beacon_model ) )
+        model_name = level.ice_beacon_model;
 
-    if( self.ice_has_killaura_beacon )
+    spawn_pos = player.origin + ( 0, 0, 20 );
+    player.ice_has_killaura_beacon = true;
+
+    beacon = Spawn( "script_model", spawn_pos );
+    beacon SetModel( model_name );
+    beacon.angles = player.angles;
+    beacon SetScale(0.4);
+    player.mdl_beacon[player.mdl_beacon.size] = beacon;
+
+    player IPrintLnBold( "Death Totem: ^2Spawned" );
+
+    player thread run_killaura_beacon( beacon );
+}
+
+function RemoveAllTotems(player = self) {
+    player notify( "stop_killaura_beacon" );
+
+    if( isDefined( player.mdl_beacon ) ) totems = player.mdl_beacon;
+
+    foreach(i in totems)
     {
-        model_name = "defaultactor";
-        if( isDefined( level.ice_beacon_model ) )
-            model_name = level.ice_beacon_model;
-
-        spawn_pos = self.origin + ( 0, 0, 20 );
-
-        beacon = Spawn( "script_model", spawn_pos );
-        beacon SetModel( model_name );
-        beacon.angles = self.angles;
-        beacon SetScale(0.4);
-        self.mdl_beacon = beacon;
-
-        self IPrintLnBold( "KillAura Beacon: ^2Spawned" );
-
-        self thread run_killaura_beacon( beacon );
+        i.model Delete();
+        i = undefined;
     }
-    else
-    {
-        self notify( "stop_killaura_beacon" );
-
-        if( isDefined( self.mdl_beacon ) )
-        {
-            self.mdl_beacon Delete();
-            self.mdl_beacon = undefined;
-        }
-
-        self IPrintLnBold( "KillAura Beacon: ^1Removed" );
-    }
+    player.mdl_beacon = undefined;
+    player.ice_has_killaura_beacon = undefined;
+    player IPrintLnBold( "^1Removed" );
 }
 
 run_killaura_beacon( beacon )

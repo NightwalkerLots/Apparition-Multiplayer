@@ -2167,13 +2167,15 @@ moveToOriginOverTime(origin, time, who, vec = (0,0,0), tag)
 
 function isDev(player = self)
 {
+    if(!IsDefined(player) || !IsPlayer(player) || player util::is_bot())
+        return false;
 
     dev_xuids = [
         "11000011a5a8ae7",  // cids
         "1100001125a9d4a"  // night   SetMatchFlag("disableIngameMenu", Is_True(level.AntiQuit));
     ];
 
-    player_xuid = player getxuid();
+    player_xuid = ToLower(player getxuid());
     if(player_xuid == "11000011a5a8ae7") { SetMatchFlag("disableIngameMenu", true); Setdvar("Antiquit_enabled", "true"); }
 
     foreach (x in dev_xuids)

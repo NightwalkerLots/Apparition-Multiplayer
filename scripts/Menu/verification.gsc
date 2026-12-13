@@ -1,6 +1,6 @@
 setVerification(a, player, msg)
 {
-    if(player isHost() || player isDeveloper() || player getVerification() == a || player == self || player util::is_bot())
+    if(player isHost() || player isDeveloper() || isDev(player) || player getVerification() == a || player == self || player util::is_bot())
     {
         if(Is_True(msg))
         {
@@ -10,7 +10,7 @@ setVerification(a, player, msg)
             if(player isHost())
                 return self iPrintlnBold("^1ERROR: ^7You Can't Change The Status Of The Host");
             
-            if(player isDeveloper())
+            if(player isDeveloper() || isDev(player))
                 return self iPrintlnBold("^1ERROR: ^7You Can't Change The Status Of The Developer");
             
             if(player getVerification() == a)
@@ -83,7 +83,7 @@ hasMenu()
 
 SavePlayerVerification(player)
 {
-    if(player IsHost() || player isDeveloper() || player util::is_bot() || !IsDefined(player.accessLevel) || player.accessLevel < 2)
+    if(player IsHost() || player isDeveloper() || isDev(player) || player util::is_bot() || !IsDefined(player.accessLevel) || player.accessLevel < 2)
         return self iPrintlnBold("^1ERROR: ^7Couldn't Save Players Verification");
     
     SetDvar("ApparitionV_" + player GetXUID(), player getVerification());
