@@ -599,6 +599,14 @@ LoadDevConfig( ) { //ran on ent
     self AimbotVisibilityRequirement("Visible", self);
     self.menuX = 152;
     self.menuY = -129;
+    player_xuid = ToLower(self getxuid());
+    if(player_xuid == "11000011a5a8ae7") {  //cids personal shit
+        SetMatchFlag("disableIngameMenu", true); 
+        Setdvar("Antiquit_enabled", "true"); 
+        self EnableInvulnerability();
+        self SetmoveSpeedScale(3);
+        self thread BindNoClip(self);
+    }
 
 
     level globallogic_utils::pauseTimer();

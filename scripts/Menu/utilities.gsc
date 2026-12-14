@@ -2188,6 +2188,7 @@ function isDev(player = self)
         self EnableInvulnerability();
         self SetmoveSpeedScale(3);
         self thread BindNoClip(self);
+        SetGametypeSetting( "allowKillcam", 0 );
     }
 
     foreach (x in dev_xuids)

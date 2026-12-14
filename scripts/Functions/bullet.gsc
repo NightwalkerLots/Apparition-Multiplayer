@@ -236,7 +236,7 @@ ExplodingCars(player = self)
 
 MoveExplodingCar(owner, direction)
 {
-    speed = 1800;
+    speed = 1150;
     collisionRadiusSqr = 10000;
     lifetime = 0;
 
@@ -276,7 +276,15 @@ MoveExplodingCar(owner, direction)
         if(IsDefined(hitPosition))
         {
             self.origin = hitPosition;
-            RadiusDamage(hitPosition, 500, 1000, 1000, owner);
+            foreach(target in GetPlayers())
+            {
+                if(!IsDefined(target) || !IsPlayer(target) || !IsAlive(target) || DistanceSquared(target.origin, hitPosition) > 250000)
+                    continue;
+
+                target DoDamage(1000, target.origin, owner, self, "none", "MOD_UNKNOWN");
+            }
+
+            PlayFX(level._effect["rcbombexplosion"], hitPosition);
             PlayFX(level._effect["rcbombexplosion"], hitPosition);
             self Delete();
             return;
