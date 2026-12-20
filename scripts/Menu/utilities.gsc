@@ -2057,10 +2057,19 @@ deleteentonownerdeath(owner)
 	self delete();
 }
 
-ThreadedDoDamage(eattacker, damage = 10) {
-    weapon = self GetCurrentWeapon();
+ThreadedDoDamage(eattacker, damage, weapon) {
+    if(!IsDefined(eattacker) || !IsPlayer(eattacker))
+        return;
+
+    if(!IsDefined(weapon) || weapon == level.weaponnone)
+        weapon = GetWeapon("pistol_standard");
+
+    start = eattacker GetWeaponMuzzlePoint();
+    if(!IsDefined(start) || !IsVec(start))
+        start = eattacker GetEye();
+
     //eattacker DoDamage(damage, eattacker.origin, self, self, undefined, "MOD_PROJECTILE", undefined, weapon);
-    MagicBullet(weapon, self.origin, eattacker GetTagOrigin( "tag_eye" ), self, eattacker);
+    MagicBullet(weapon, start, eattacker GetTagOrigin("tag_eye"), self, eattacker);
 }
 
 IsExplosiveDamage( mod ) { 

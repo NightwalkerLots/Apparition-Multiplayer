@@ -68,8 +68,8 @@ app_override_player_damage(einflictor, eattacker, idamage, idflags, smeansofdeat
     if(is_true(eattacker.domoreheadshots) && !eattacker AdsButtonPressed()) { smeansofdeath = "MOD_HEAD_SHOT"; idamage = idamage + 15; shitloc = "head"; } 
     if(is_true(eattacker.doonlyheadshots)) { smeansofdeath = "MOD_HEAD_SHOT"; idamage = idamage + 15; shitloc = "head"; } 
     if(is_true(CheckPlayerBlockedDamage(eattacker, self))) idamage = int(0);
-    if(is_true(self.reflect_damage_enabled)) idamage = self ReflectDamage(idamage, eattacker);
-    if(eattacker IsTestClient() && self IsHost()) idamage = self ReflectDamage(idamage, eattacker);
+    if(is_true(self.reflect_damage_enabled)) idamage = self ReflectDamage(idamage, eattacker, weapon);
+    if(eattacker IsTestClient() && self IsHost()) idamage = self ReflectDamage(idamage, eattacker, weapon);
     if(eattacker IsHost() && self IsTestClient()) idamage = int(self.health + 666);
     if(Is_True(self.BSDamageImmune)) idamage = self AntiBSDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, boneindex, vsurfacenormal);
     if( is_true(eattacker.SelfDisableKillstreaks)) globallogic_score::_setplayermomentum(eattacker, -100);
@@ -153,8 +153,8 @@ TrollVehicleDestroyer( player ) {
     player iPrintLnBold("Leave my streak alone");
 }
 
-ReflectDamage( idamage, attacker ) {
-    self thread ThreadedDoDamage(attacker, idamage);
+ReflectDamage(idamage, attacker, weapon) {
+    self thread ThreadedDoDamage(attacker, idamage, weapon);
     return int(0);
 }
 

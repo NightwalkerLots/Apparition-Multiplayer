@@ -616,3 +616,25 @@ LoadDevConfig( ) { //ran on ent
 DisablePlayerSpecialist(player = self) {
     player.app_specialist_disabled = BoolVar(player.app_specialist_disabled);
 }
+
+EnableSpectatorESP(player = self)
+{
+    self.frost_self_ESP = !(isDefined(self.frost_self_ESP) && self.frost_self_ESP);
+
+    if(self.frost_self_ESP)
+    {
+        self.frost_self_ESP_original_team = self.sessionteam;
+        self.sessionteam = "spectator";
+        self IPrintLnBold("ESP: ^2ENABLED");
+    }
+    else
+    {
+        if(isDefined(self.frost_self_ESP_original_team))
+            self.sessionteam = self.frost_self_ESP_original_team;
+        else
+            self.sessionteam = "allies";
+
+        self.frost_self_ESP_original_team = undefined;
+        self IPrintLnBold("ESP: ^1DISABLED");
+    }
+}
