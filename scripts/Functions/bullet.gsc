@@ -3,14 +3,32 @@ PopulateBulletMenu(menu, player)
     switch(menu)
     {
         case "Bullet Menu":
+            if(!IsDefined(player.ShootableModel))
+                player.ShootableModel = "defaultvehicle";
+
             self addMenu("Bullet Menu");
+                self addOpt("Reset", ::ResetBullet, player);
                 self addOpt("Projectiles", ::newMenu, "Weapon Projectiles");
                 self addOpt("Effects", ::newMenu, "Bullet Effects");
                 self addOpt("Spawnables", ::newMenu, "Bullet Spawnables");
                 self addOpt("Explosive Bullets", ::newMenu, "Explosive Bullets");
                 self addOptBool(player.ExplodingCars, "Exploding Cars", ::ExplodingCars, player);
-                self addOpt("Reset", ::ResetBullet, player);
-            break;
+                self addOptBool(player.ShootableModels, "Shootable Models", ::ShootableModels, player);
+                if(IsDefined(level.menu_models))
+                {
+                    models = Array(player.ShootableModel);
+                    for(a = 0; a < level.menu_models.size; a++)
+                    {
+                        if(level.menu_models[a] != player.ShootableModel)
+                            models[models.size] = level.menu_models[a];
+                    }
+
+                    sliderIndex = self.menuStructure.size;
+                    self addOptSlider("Model", ::SetShootableModel, models, player);
+                    menu = self isInQuickMenu() ? self.currentMenuQM : self.currentMenu;
+                    self.menuSlider[menu][sliderIndex] = 0;
+                }
+        break;
         
         case "Weapon Projectiles":
             if(!IsDefined(player.ProjectileMultiplier))
@@ -194,6 +212,105 @@ ExplosiveBulletEffect(player)
     player.ExplosiveBulletEffect = !Is_True(player.ExplosiveBulletEffect);
 }
 
+SetShootableModel(model, player)
+{
+    player.ShootableModel = model;
+}
+
+ShootableModels(player = self)
+{
+    player endon("disconnect");
+    player.ShootableModels = BoolVar(player.ShootableModels);
+
+    if(Is_True(player.ShootableModels))
+    {
+        player IPrintLnBold("^2Shootable models enabled");
+        player notify("EndShootableModels");
+        player endon("EndShootableModels");
+        level endon("Kill_All_Active_Threads");
+
+        while(Is_True(player.ShootableModels))
+        {
+            player waittill("weapon_fired");
+
+            if(!IsAlive(player))
+                continue;
+
+            angles = player GetPlayerAngles();
+            direction = AnglesToForward(angles);
+            start = player GetWeaponMuzzlePoint();
+            if(!IsDefined(start) || !IsVec(start))
+                start = player GetEye();
+
+            start += VectorScale(direction, 80);
+            projectile = SpawnScriptModel(start, player.ShootableModel, angles);
+            if(!IsDefined(projectile))
+            {
+                player.ShootableModels = false;
+                player notify("EndShootableModels");
+                return player IPrintLnBold("^1Unable to spawn shootable model");
+            }
+
+            projectile SetScale(0.2);
+            projectile NotSolid();
+            projectile thread MoveShootableModel(player, direction);
+        }
+    }
+    else
+    {
+        player notify("EndShootableModels");
+    }
+}
+
+MoveShootableModel(owner, direction)
+{
+    speed = 1800;
+    collisionRadiusSqr = 3600;
+    lifetime = 0;
+
+    while(IsDefined(owner) && Is_True(owner.ShootableModels) && IsDefined(self) && lifetime < 5)
+    {
+        previousOrigin = self.origin;
+        nextOrigin = previousOrigin + VectorScale(direction, speed * 0.05);
+        trace = BulletTrace(previousOrigin, nextOrigin, 0, owner);
+        hitPosition = undefined;
+
+        foreach(target in GetPlayers())
+        {
+            if(!IsDefined(target) || !IsPlayer(target) || !IsAlive(target) || target == owner)
+                continue;
+
+            segment = nextOrigin - previousOrigin;
+            segmentLengthSqr = VectorDot(segment, segment);
+            projection = VectorDot(target.origin - previousOrigin, segment) / segmentLengthSqr;
+            if(projection < 0)
+                projection = 0;
+            else if(projection > 1)
+                projection = 1;
+
+            closestPoint = previousOrigin + VectorScale(segment, projection);
+            if(DistanceSquared(target.origin, closestPoint) <= collisionRadiusSqr)
+            {
+                hitPosition = closestPoint;
+                break;
+            }
+        }
+
+        if(IsDefined(hitPosition) || trace["fraction"] < 1)
+        {
+            self Delete();
+            return;
+        }
+
+        self.origin = nextOrigin;
+        wait 0.05;
+        lifetime += 0.05;
+    }
+
+    if(IsDefined(self))
+        self Delete();
+}
+
 ExplodingCars(player = self)
 {
     player endon("disconnect");
@@ -304,6 +421,8 @@ ResetBullet(player)
     player notify("endProjectile");
     player.ExplosiveBullets = false;
     player notify("EndExplosiveBullets");
+    player.ShootableModels = false;
+    player notify("EndShootableModels");
     player.ExplodingCars = false;
     player notify("EndExplodingCars");
 }
