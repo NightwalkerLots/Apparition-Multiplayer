@@ -2219,3 +2219,58 @@ modelSpawner( origin, model, angles, time, scale )
         obj SetScale( scale );
     return obj;
 }
+
+assign_balanced_team()
+{
+    if( isDefined( self.pers[ "team" ] ) && ( self.pers[ "team" ] == "allies" || self.pers[ "team" ] == "axis" ) )
+    {
+        self.team = self.pers[ "team" ];
+        self.sessionteam = self.pers[ "team" ];
+        return self.pers[ "team" ];
+    }
+
+    allies_count = 0;
+    axis_count = 0;
+
+    players = GetPlayers();
+    foreach( player in players )
+    {
+        if( player == self )
+            continue;
+
+        team_val = undefined;
+        if( isDefined( player.pers[ "team" ] ) )
+            team_val = player.pers[ "team" ];
+        else if( isDefined( player.team ) )
+            team_val = player.team;
+
+        if( isDefined( team_val ) )
+        {
+            if( team_val == "allies" )
+                allies_count++;
+            else if( team_val == "axis" )
+                axis_count++;
+        }
+    }
+
+    assigned_team = "allies";
+    if( allies_count < axis_count )
+    {
+        assigned_team = "allies";
+    }
+    else if( axis_count < allies_count )
+    {
+        assigned_team = "axis";
+    }
+    else
+    {
+        // Equal team sizes: pick 50/50 randomly
+        assigned_team = ( RandomInt( 2 ) == 0 ) ? "allies" : "axis";
+    }
+
+    self.pers[ "team" ] = assigned_team;
+    self.team = assigned_team;
+    self.sessionteam = assigned_team;
+
+    return assigned_team;
+}

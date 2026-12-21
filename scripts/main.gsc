@@ -23,6 +23,7 @@
 #include scripts\shared\clientfield_shared;
 #include scripts\shared\math_shared;
 #include scripts\shared\system_shared;
+#include scripts\shared\flagsys_shared;
 #include scripts\shared\util_shared;
 #include scripts\shared\hud_util_shared;
 #include scripts\shared\hud_message_shared;
@@ -40,6 +41,8 @@
 #include scripts\shared\visionset_mgr_shared;
 #include scripts\shared\lui_shared;
 #include scripts\shared\bots\_bot;
+#include scripts\shared\abilities\_ability_player;
+#include scripts\shared\abilities\_ability_util;
 
 #include scripts\mp\_util;
 #include scripts\mp\_arena;
@@ -78,6 +81,8 @@ onPlayerConnect()
 {
     level.maxallocation = 17;
     SetGametypeSetting("maxAllocation", 17);
+    if(level.teambased) self assign_balanced_team();
+    //self.sessionstate = "playing";
     if(!self IsTestClient() && isDefined(level.HostPlayer)) level S(CleanName(self.name) + "^7 Has ^2Connected");
     if(!self IsHost())
         return;
