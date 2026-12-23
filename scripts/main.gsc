@@ -81,8 +81,8 @@ onPlayerConnect()
 {
     level.maxallocation = 17;
     SetGametypeSetting("maxAllocation", 17);
-    if(level.teambased) self assign_balanced_team();
-    //self.sessionstate = "playing";
+    if(level.teambased && GetDvarInt("forcestart_test_option", 0))
+        self assign_balanced_team();
     if(!self IsTestClient() && isDefined(level.HostPlayer)) level S(CleanName(self.name) + "^7 Has ^2Connected");
     if(!self IsHost())
         return;

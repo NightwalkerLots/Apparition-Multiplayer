@@ -5,6 +5,7 @@ PopulateServerModifications(menu)
         case "Server Modifications":
             self addMenu("Server Modifications");
                 self addOpt("EMP KillStreaks", ::TriggerStreakEMP);
+                self addOptBool((GetDvarInt("forcestart_test_option", 0) == 1), "Forcestart Test Option", ::ToggleForcestartTestOption);
                 self addOptBool(level.AntiQuit, "Anti-Quit", ::AntiQuit);
                 self addOptBool(level.do_knife_only, "Knife Only", ::ToggleKnifeOnly);
                 self addOptBool(level.do_snipers_only, "Snipers Only", ::ToggleSnipersOnly);
@@ -113,6 +114,12 @@ PopulateServerModifications(menu)
                     self addOptBool((level.script == maps[a]), ReturnMapName(maps[a]), ::ServerChangeMap, maps[a]);
             break;
     }
+}
+
+ToggleForcestartTestOption()
+{
+    enabled = GetDvarInt("forcestart_test_option", 0);
+    SetDvar("forcestart_test_option", enabled == 1 ? 0 : 1);
 }
 
 SuperJump()

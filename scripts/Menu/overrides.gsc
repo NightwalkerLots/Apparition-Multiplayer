@@ -127,7 +127,8 @@ AntiBSDamage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpo
     }
 
     if(weaponclass == "weapon_shotgun") {
-        idamage = int(idamage/4);
+        idamage = int(idamage/5);
+        if(idamage > 50) idamage = int(50);
     }
 
     if( IsSpecialistWeapon(weapon) || IsExplosiveDamage( smeansofdeath ) ) {
