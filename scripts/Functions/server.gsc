@@ -78,6 +78,7 @@ PopulateServerModifications(menu)
                 self addOpt("Custom Score Limit", ::NumberPad, ::ServerSetLobbyScore);
                 self addOpt("No Score Limit", ::ServerSetLobbyScore, 0);
                 self addOpt("Reset Score Limit", ::ServerSetLobbyScore, level.saveScoreLimit);
+                self addOptSlider("Score Limit Configs", ::ServerSetLobbyScorePrefabs, Array("150", "Domination"));
             break;
         
         case "Change Map":
@@ -451,6 +452,18 @@ ServerSetLobbyScore(input)
     SetDvar("custom_ui_scorelimit", input);
     SetGametypeSetting("scorelimit", input);
     level notify("update_scorelimit");
+}
+
+ServerSetLobbyScorePrefabs(input) {
+    switch(input) {
+        case "150":
+            ServerSetLobbyScore(150);
+        break;
+
+        case "Domination":
+            ServerSetLobbyScore(200);
+        break;
+    }
 }
 
 ServerChangeMap(map)
