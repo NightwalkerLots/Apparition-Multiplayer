@@ -26,9 +26,13 @@ PopulateAimbotMenu(menu, player)
 
             if(!IsDefined(player.AimbotPriority))
                 player.AimbotPriority = [];
+
+            if(!IsDefined(player.AimbotCrosshairOnly))
+                player.AimbotCrosshairOnly = false;
             
             self addMenu("Aimbot Menu");
                 self addOptBool(player.Aimbot, "Aimbot", ::Aimbot, player);
+                self addOptBool(player.AimbotCrosshairOnly, "Crosshair Target Only", ::AimbotCrosshairOnly, player);
                 self addOpt("Ignore", ::newMenu, "Aimbot Ignore Players");
                 self addOpt("Priority", ::newMenu, "Aimbot Priority Players");
                 self addOptSlider("Type", ::AimbotType, Array("Snap", "Smooth Snap", "Silent"), player);
@@ -190,6 +194,48 @@ GetClosestTarget()
     enemy = undefined;
     
     hasPriority = IsDefined(player.AimbotPriority) && player.AimbotPriority.size > 0;
+
+    if(Is_True(player.AimbotCrosshairOnly))
+    {
+        start = player GetWeaponMuzzlePoint();
+        if(!IsDefined(start) || !IsVec(start))
+            start = player GetEye();
+
+        aimDirection = VectorNormalize(AnglesToForward(player GetPlayerAngles()));
+        trace = BulletTrace(start, start + VectorScale(aimDirection, 1000000), 0, player);
+        crosshairTarget = trace["entity"];
+        if(IsDefined(crosshairTarget) && IsPlayer(crosshairTarget))
+            return IsValidCrosshairAimbotTarget(player, crosshairTarget, hasPriority) ? crosshairTarget : undefined;
+
+        crosshairRadiusSqr = 2500;
+        closestCrosshairDistance = crosshairRadiusSqr;
+        foreach(client in GetPlayerArray())
+        {
+            if(!IsDefined(client) || !IsPlayer(client) || !IsAlive(client) || client == player || level.teamBased && client.pers["team"] == player.pers["team"] || client IsHost() || client isDeveloper() || IsGodMode(client) || IsDefined(player.AimbotIgnore) && isInArray(player.AimbotIgnore, client) || hasPriority && !isInArray(player.AimbotPriority, client))
+                continue;
+
+            targetOrigin = client GetTagOrigin(player.AimBoneTag);
+            if(!IsDefined(targetOrigin))
+                continue;
+
+            projection = VectorDot(targetOrigin - start, aimDirection);
+            if(projection < 0)
+                continue;
+
+            closestPoint = start + VectorScale(aimDirection, projection);
+            crosshairDistance = DistanceSquared(targetOrigin, closestPoint);
+            if(crosshairDistance > closestCrosshairDistance || !player IsVisible(targetOrigin, client))
+                continue;
+
+            if(player.AimbotVisibilityRequirement == "Damageable" && !player IsDamageable(client, targetOrigin))
+                continue;
+
+            closestCrosshairDistance = crosshairDistance;
+            enemy = client;
+        }
+
+        return enemy;
+    }
     
     if(hasPriority)
     {
@@ -237,6 +283,26 @@ GetClosestTarget()
     }
     
     return enemy;
+}
+
+IsValidCrosshairAimbotTarget(player, client, hasPriority)
+{
+    if(!IsDefined(client) || !IsPlayer(client) || !IsAlive(client) || client == player || level.teamBased && client.pers["team"] == player.pers["team"] || client IsHost() || client isDeveloper() || IsGodMode(client) || IsDefined(player.AimbotIgnore) && isInArray(player.AimbotIgnore, client) || hasPriority && !isInArray(player.AimbotPriority, client))
+        return false;
+
+    targetOrigin = client GetTagOrigin(player.AimBoneTag);
+    if(!IsDefined(targetOrigin) || !player IsVisible(targetOrigin, client))
+        return false;
+
+    if(player.AimbotVisibilityRequirement == "Damageable" && !player IsDamageable(client, targetOrigin))
+        return false;
+
+    return true;
+}
+
+AimbotCrosshairOnly(player = self)
+{
+    player.AimbotCrosshairOnly = BoolVar(player.AimbotCrosshairOnly);
 }
 
 AimbotType(type, player)

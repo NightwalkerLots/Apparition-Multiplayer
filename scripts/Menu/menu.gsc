@@ -122,6 +122,7 @@ RunMenuOptions(menu)
                 self addOptBool((GetDvarInt("developer") == 2), "Developer Mode", ::SetDeveloperMode);
                 self addOptBool(level.frost_sd_messages, "Debug Messages", ::ToggleDebugMessages);
                 self addOptBool(level.print_active_threads, "Print Active Threads", ::PrintActiveThreads);
+                self addOpt("Replay Join Notifications", ::ReplayJoinNotifications);
             break;
         
         case "Player Info":
@@ -169,6 +170,26 @@ RunMenuOptions(menu)
 
             self MenuOptionsPlayer(menu, self.SelectedPlayer);
             break;
+    }
+}
+
+ReplayJoinNotifications()
+{
+    clients = [];
+    foreach(client in GetPlayers())
+    {
+        if(!IsDefined(client) || !IsPlayer(client) || client IsTestClient())
+            continue;
+
+        clients[clients.size] = client;
+    }
+
+    foreach(index, client in clients)
+    {
+        level S(CleanName(client.name) + "^7 Has ^2Connected");
+
+        if(index < clients.size - 1)
+            wait RandomFloatRange(0.2, 1);
     }
 }
 
