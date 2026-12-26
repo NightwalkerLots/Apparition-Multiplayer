@@ -102,6 +102,9 @@ onPlayerSpawned()
     self.runningSpawned = true;
 
     //Everything put here will be ran every time players spawn
+    if(IsDefined(self.SelectedPlayerModel))
+        self thread SetPlayerModel(self.SelectedPlayerModel, self);
+
     if(Is_True(self.Invisibility))
         self Hide();
 

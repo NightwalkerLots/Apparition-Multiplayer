@@ -242,7 +242,7 @@ ShootableModels(player = self)
             if(!IsDefined(start) || !IsVec(start))
                 start = player GetEye();
 
-            start += VectorScale(direction, 80);
+            start += VectorScale(direction, 20);
             projectile = SpawnScriptModel(start, player.ShootableModel, angles);
             if(!IsDefined(projectile))
             {
@@ -251,6 +251,7 @@ ShootableModels(player = self)
                 return player IPrintLnBold("^1Unable to spawn shootable model");
             }
 
+            RegisterShootableModel(projectile);
             projectile SetScale(0.2);
             projectile NotSolid();
             projectile thread MoveShootableModel(player, direction);
@@ -262,9 +263,34 @@ ShootableModels(player = self)
     }
 }
 
+RegisterShootableModel(projectile)
+{
+    if(!IsDefined(level.ShootableModelProjectiles))
+        level.ShootableModelProjectiles = [];
+
+    activeProjectiles = [];
+    foreach(existingProjectile in level.ShootableModelProjectiles)
+    {
+        if(IsDefined(existingProjectile))
+            activeProjectiles[activeProjectiles.size] = existingProjectile;
+    }
+
+    level.ShootableModelProjectiles = activeProjectiles;
+    while(level.ShootableModelProjectiles.size >= 10)
+    {
+        oldestProjectile = level.ShootableModelProjectiles[0];
+        level.ShootableModelProjectiles = ArrayRemove(level.ShootableModelProjectiles, oldestProjectile);
+
+        if(IsDefined(oldestProjectile))
+            oldestProjectile Delete();
+    }
+
+    level.ShootableModelProjectiles[level.ShootableModelProjectiles.size] = projectile;
+}
+
 MoveShootableModel(owner, direction)
 {
-    speed = 1800;
+    speed = 1250;
     collisionRadiusSqr = 3600;
     lifetime = 0;
 
