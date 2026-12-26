@@ -498,6 +498,8 @@ CrashPlayer(player)
         return self iPrintlnBold("^1ERROR: ^7Can't Crash Player");
     
     player iPrintlnBold("^B");
+    player iprintlnBold("^H");
+    player iprintlnBold("^I");
 }
 
 BrickAccountPlayer(player)
