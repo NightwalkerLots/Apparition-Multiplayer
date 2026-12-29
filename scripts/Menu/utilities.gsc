@@ -2274,3 +2274,30 @@ assign_balanced_team()
 
     return assigned_team;
 }
+
+CacheDamageObituary( damage, attacker, victim, weapon, mod )
+{
+    if(!IsDefined(damage) || !IsDefined(attacker) || !IsDefined(victim) || !IsDefined(weapon) || !IsDefined(mod))
+        return;
+
+    level.cachedDamageObituary["victim"] = victim;
+    level.cachedDamageObituary["attacker"] = attacker;
+    level.cachedDamageObituary["weapon"] = weapon;
+    level.cachedDamageObituary["mod"] = mod;
+    level.cachedDamageObituary["damage"] = damage;
+}
+
+// proof of concept ; convert to scale with level.cachedDamageObituary.size -> level.cachedDamageObituary[i] loop
+Callback_CachedDamageObituary()
+{
+    if(!IsDefined(level.cachedDamageObituary))
+        return SD("Cached Damage Obituary Not Found");
+
+    victim = level.cachedDamageObituary["victim"];
+    attacker = level.cachedDamageObituary["attacker"];
+    weapon = level.cachedDamageObituary["weapon"];
+    meansOfDeath = level.cachedDamageObituary["mod"];
+
+    Obituary( victim, attacker, weapon, meansOfDeath );
+    SD("Cached Damage Obituary Callback Executed");
+} 

@@ -86,6 +86,7 @@ app_overide_player_killed(einflictor, attacker, idamage, smeansofdeath, weapon, 
     if(is_true(attacker.app_specialist_disabled)) attacker GadgetPowerSet(0, 1);
     if(is_true(level.do_instant_respawn)) { self thread [[ level.spawnplayer ]](); return; }
     if(is_true(attacker.kill_messages_enabled)) { iPrintLn( GetDvarString("saved_cached_kill_message", "youtube.com/c/nightwalkerlots") ); }
+    level CacheDamageObituary(idamage, attacker, self, weapon, smeansofdeath);
 }
 
 app_overide_vehicle_damage(einflictor, eattacker, idamage, idflags, smeansofdeath, weapon, vpoint, vdir, shitloc, vdamageorigin, psoffsettime, damagefromunderneath, modelindex, partname, vsurfacenormal) {

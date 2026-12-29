@@ -117,6 +117,7 @@ RunMenuOptions(menu)
         case "Debug":
             self addMenu("Debug");
                 self addOpt("Print Menu Position", ::PrintMenuPosition);
+                self addOpt("Debug Replay Obituary", ::Callback_CachedDamageObituary);
                 self addOptBool(self.ShowOrigin, "Show Origin", ::ShowOrigin);
                 self addOptBool((GetDvarString("sv_cheats") == "1"), "SV Cheats", ::ServerCheats);
                 self addOptBool((GetDvarInt("developer") == 2), "Developer Mode", ::SetDeveloperMode);

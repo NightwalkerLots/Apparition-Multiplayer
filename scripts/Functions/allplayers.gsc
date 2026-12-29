@@ -57,7 +57,7 @@ PopulateAllPlayerOptions(menu)
                     for(a = 0; a < level.menu_models.size; a++)
                         self addOpt(CleanString(level.menu_models[a]), ::AllPlayersFunction, ::SetPlayerModel, level.menu_models[a]);
                 }
-            break;
+            break; 
         
         case "All Players Malicious Options":
             self addMenu("Malicious Options");
