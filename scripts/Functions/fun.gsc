@@ -1,9 +1,12 @@
 PopulateFunScripts(menu, player)
 {
+    InitializeKillfeedSpoofing();
+
     switch(menu)
     {
         case "Fun Scripts":
             self addMenu("Fun Scripts");
+                self addOpt("KillFeed Spoofing", ::newMenu, "KillFeed Spoofing");
                 self addOpt("Effect Man Options", ::newMenu, "Effect Man Options");
                 self addOpt("Force Field Options", ::newMenu, "Force Field Options");
                 self addOpt("Fireworks Options", ::newMenu, "Fireworks Options");
@@ -30,6 +33,70 @@ PopulateFunScripts(menu, player)
                 self addOptBool(player.SpecNade, "Spec-Nade", ::SpecNade, player);
                 self addOptBool(player.AutoDropShot, "Auto-Drop Shot", ::AutoDropShot, player);
                 self addOptBool(player.HumanCentipede, "Human Centipede", ::HumanCentipede, player);
+            break;
+
+        case "KillFeed Spoofing":
+            self addMenu("KillFeed Spoofing");
+                self addOpt("Victim: Suicide Loop", ::newMenu, "Suicide Loop Victim");
+                self addOptBool(level.killfeedSuicideLoop, "Enabled Suicide Loop", ::ToggleKillfeedSuicideLoop);
+                self addOpt("Weapon Used: " + level.killfeedWeapon.name, ::newMenu, "Killfeed Weapon");
+                self addOpt("Custom Victim Name: " + CleanName(level.killfeedVictim GetName()), ::newMenu, "Custom Victim Name");
+                self addOpt("Custom Attacker Name: " + CleanName(level.killfeedAttacker GetName()), ::newMenu, "Custom Attacker Name");
+                self addOptIncSlider("Killfeed Loop Delay (ms)", ::SetKillfeedLoopDelay, 100, level.killfeedLoopDelay, 1000, 100);
+                self addOptBool(level.killfeedLoop, "Enabled Killfeed Loop", ::ToggleKillfeedLoop);
+                self addOptBool(level.cachedKillfeedLoop, "Replay Cached Killfeeds", ::ToggleCachedKillfeedLoop);
+            break;
+
+        case "Suicide Loop Victim":
+            self addMenu("Victim: Suicide Loop");
+                foreach(target in GetPlayers())
+                {
+                    if(!IsDefined(target) || !IsPlayer(target))
+                        continue;
+
+                    self addOpt(CleanName(target GetName()), ::SetKillfeedSuicideVictim, target);
+                }
+            break;
+
+        case "Custom Victim Name":
+            self addMenu("Custom Victim Name");
+                foreach(target in GetPlayers())
+                {
+                    if(!IsDefined(target) || !IsPlayer(target))
+                        continue;
+
+                    self addOpt(CleanName(target GetName()), ::SetKillfeedVictim, target);
+                }
+            break;
+
+        case "Custom Attacker Name":
+            self addMenu("Custom Attacker Name");
+                foreach(target in GetPlayers())
+                {
+                    if(!IsDefined(target) || !IsPlayer(target))
+                        continue;
+
+                    self addOpt(CleanName(target GetName()), ::SetKillfeedAttacker, target);
+                }
+            break;
+
+        case "Killfeed Weapon":
+            self addMenu("Killfeed Weapon");
+                for(a = 0; a < 148; a++)
+                {
+                    category = StatsTableType(a);
+                    if(!isInArray(Array("weapon_assault", "weapon_smg", "weapon_lmg", "weapon_sniper", "weapon_cqb", "weapon_pistol", "weapon_launcher", "weapon_knife", "hero", "weapon_special"), category))
+                        continue;
+
+                    weapon = GetWeapon(StatsTableRaw(a));
+                    if(!IsDefined(weapon) || weapon.name == "none" || IsSubStr(weapon.name, "_dw") || IsSubStr(weapon.name, "_null"))
+                        continue;
+
+                    if(category == "hero" && (weapon.name == "hero_gravityspikes" || weapon.name == "hero_armblade"))
+                        continue;
+
+                    self addOpt(StatsTableLocalized(a), ::SetKillfeedWeapon, weapon);
+                }
             break;
 
         case "Ferris Wheel Options":
@@ -111,6 +178,172 @@ PopulateFunScripts(menu, player)
                 self addOptIncSlider("Burst Density", ::SetFireworksDensity, 3, player.FireworksDensity, 10, 1, player);
                 self addOptSlider("Show Speed", ::SetFireworksSpeed, Array("Slow", "Medium", "Fast"), player);
             break;
+    }
+}
+
+InitializeKillfeedSpoofing()
+{
+    host = bot::get_host_player();
+    if(!IsDefined(host) || !IsPlayer(host))
+        host = self;
+
+    if(!IsDefined(level.killfeedSuicideTarget) || !IsPlayer(level.killfeedSuicideTarget))
+        level.killfeedSuicideTarget = host;
+
+    if(!IsDefined(level.killfeedVictim) || !IsPlayer(level.killfeedVictim))
+        level.killfeedVictim = host;
+
+    if(!IsDefined(level.killfeedAttacker) || !IsPlayer(level.killfeedAttacker))
+        level.killfeedAttacker = host;
+
+    if(!IsDefined(level.killfeedWeapon))
+    {
+        level.killfeedWeapon = host GetCurrentWeapon();
+        if(!IsDefined(level.killfeedWeapon) || level.killfeedWeapon.name == "none")
+            level.killfeedWeapon = GetWeapon("defaultweapon");
+    }
+
+    if(!IsDefined(level.killfeedLoopDelay))
+        level.killfeedLoopDelay = 500;
+}
+
+SetKillfeedSuicideVictim(target)
+{
+    if(!IsDefined(target) || !IsPlayer(target))
+        return;
+
+    level.killfeedSuicideTarget = target;
+}
+
+SetKillfeedVictim(target)
+{
+    if(!IsDefined(target) || !IsPlayer(target))
+        return;
+
+    level.killfeedVictim = target;
+}
+
+SetKillfeedAttacker(target)
+{
+    if(!IsDefined(target) || !IsPlayer(target))
+        return;
+
+    level.killfeedAttacker = target;
+}
+
+SetKillfeedWeapon(weapon)
+{
+    if(!IsDefined(weapon))
+        return;
+
+    level.killfeedWeapon = weapon;
+}
+
+SetKillfeedLoopDelay(delay)
+{
+    level.killfeedLoopDelay = delay;
+}
+
+ToggleKillfeedSuicideLoop()
+{
+    level.killfeedSuicideLoop = BoolVar(level.killfeedSuicideLoop);
+
+    if(Is_True(level.killfeedSuicideLoop))
+        level thread KillfeedSuicideLoop();
+    else
+        level notify("StopKillfeedSuicideLoop");
+}
+
+KillfeedSuicideLoop()
+{
+    level endon("game_ended");
+    level endon("StopKillfeedSuicideLoop");
+
+    while(Is_True(level.killfeedSuicideLoop))
+    {
+        victim = level.killfeedSuicideTarget;
+        if(!IsDefined(victim) || !IsPlayer(victim))
+        {
+            level.killfeedSuicideLoop = undefined;
+            host = bot::get_host_player();
+            if(IsDefined(host) && IsPlayer(host))
+                host iPrintlnBold("^1Suicide loop stopped: selected player is no longer available.");
+            return;
+        }
+
+        Obituary(victim, victim, level.killfeedWeapon, "MOD_SUICIDE");
+        wait (level.killfeedLoopDelay * 0.001);
+    }
+}
+
+ToggleKillfeedLoop()
+{
+    level.killfeedLoop = BoolVar(level.killfeedLoop);
+
+    if(Is_True(level.killfeedLoop))
+        level thread KillfeedLoop();
+    else
+        level notify("StopKillfeedLoop");
+}
+
+KillfeedLoop()
+{
+    level endon("game_ended");
+    level endon("StopKillfeedLoop");
+
+    while(Is_True(level.killfeedLoop))
+    {
+        victim = level.killfeedVictim;
+        attacker = level.killfeedAttacker;
+        if(!IsDefined(victim) || !IsPlayer(victim) || !IsDefined(attacker) || !IsPlayer(attacker))
+        {
+            level.killfeedLoop = undefined;
+            host = bot::get_host_player();
+            if(IsDefined(host) && IsPlayer(host))
+                host iPrintlnBold("^1Killfeed loop stopped: selected player is no longer available.");
+            return;
+        }
+
+        Obituary(victim, attacker, level.killfeedWeapon, "MOD_RIFLE_BULLET");
+        wait (level.killfeedLoopDelay * 0.001);
+    }
+}
+
+ToggleCachedKillfeedLoop()
+{
+    level.cachedKillfeedLoop = BoolVar(level.cachedKillfeedLoop);
+
+    if(Is_True(level.cachedKillfeedLoop))
+        level thread CachedKillfeedLoop();
+    else
+        level notify("StopCachedKillfeedLoop");
+}
+
+CachedKillfeedLoop()
+{
+    level endon("game_ended");
+    level endon("StopCachedKillfeedLoop");
+
+    while(Is_True(level.cachedKillfeedLoop))
+    {
+        if(!IsDefined(level.cachedDamageObituary) || !level.cachedDamageObituary.size)
+        {
+            wait 0.5;
+            continue;
+        }
+
+        entries = [];
+        foreach(entry in level.cachedDamageObituary)
+            entries[entries.size] = entry;
+
+        foreach(entry in entries)
+        {
+            if(!Is_True(level.cachedKillfeedLoop))
+                return;
+
+            ReplayCachedDamageObituary(entry);
+            wait RandomFloatRange(0.2, 0.8);
+        }
     }
 }
 

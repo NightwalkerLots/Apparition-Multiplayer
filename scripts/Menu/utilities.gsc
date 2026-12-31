@@ -2280,24 +2280,50 @@ CacheDamageObituary( damage, attacker, victim, weapon, mod )
     if(!IsDefined(damage) || !IsDefined(attacker) || !IsDefined(victim) || !IsDefined(weapon) || !IsDefined(mod))
         return;
 
-    level.cachedDamageObituary["victim"] = victim;
-    level.cachedDamageObituary["attacker"] = attacker;
-    level.cachedDamageObituary["weapon"] = weapon;
-    level.cachedDamageObituary["mod"] = mod;
-    level.cachedDamageObituary["damage"] = damage;
+    if(!IsDefined(level.cachedDamageObituary) || !IsArray(level.cachedDamageObituary))
+        level.cachedDamageObituary = [];
+
+    entry = [];
+    entry["victim"] = victim;
+    entry["attacker"] = attacker;
+    entry["weapon"] = weapon;
+    entry["mod"] = mod;
+    entry["damage"] = damage;
+    level.cachedDamageObituary[level.cachedDamageObituary.size] = entry;
+
+    if(level.cachedDamageObituary.size > 20)
+    {
+        trimmedCache = [];
+        for(a = 1; a < level.cachedDamageObituary.size; a++)
+            trimmedCache[trimmedCache.size] = level.cachedDamageObituary[a];
+
+        level.cachedDamageObituary = trimmedCache;
+    }
 }
 
-// proof of concept ; convert to scale with level.cachedDamageObituary.size -> level.cachedDamageObituary[i] loop
+ReplayCachedDamageObituary(entry)
+{
+    if(!IsDefined(entry) || !IsArray(entry))
+        return false;
+
+    victim = entry["victim"];
+    attacker = entry["attacker"];
+    weapon = entry["weapon"];
+    meansOfDeath = entry["mod"];
+
+    if(!IsDefined(victim) || !IsPlayer(victim) || !IsDefined(attacker) || !IsDefined(weapon) || !IsDefined(meansOfDeath))
+        return false;
+
+    Obituary(victim, attacker, weapon, meansOfDeath);
+    return true;
+}
+
 Callback_CachedDamageObituary()
 {
-    if(!IsDefined(level.cachedDamageObituary))
+    if(!IsDefined(level.cachedDamageObituary) || !level.cachedDamageObituary.size)
         return SD("Cached Damage Obituary Not Found");
 
-    victim = level.cachedDamageObituary["victim"];
-    attacker = level.cachedDamageObituary["attacker"];
-    weapon = level.cachedDamageObituary["weapon"];
-    meansOfDeath = level.cachedDamageObituary["mod"];
+    ReplayCachedDamageObituary(level.cachedDamageObituary[level.cachedDamageObituary.size - 1]);
 
-    Obituary( victim, attacker, weapon, meansOfDeath );
     SD("Cached Damage Obituary Callback Executed");
 } 

@@ -94,6 +94,8 @@ onPlayerSpawned()
 {
     self endon("disconnect");
 
+    self RemoveOpposingTeamEMP();
+
     if(is_true(level.hardcoremode))
         SetUpHardCorePlayer(self);
 
@@ -165,6 +167,20 @@ onPlayerSpawned()
             self playerSetup();
         if(!self IsTestClient() && is_true(level.ice_discord_advert) && !isDefined(self.ice_discord_advert_text)) self NewPlayer_DisplayAdvert();
     }
+}
+
+RemoveOpposingTeamEMP()
+{
+    host = bot::get_host_player();
+    if(!Is_True(level.teamBased) || !IsDefined(host) || !IsPlayer(host) || host == self)
+        return;
+
+    if(!IsDefined(self.pers["team"]) || !IsDefined(host.pers["team"]) || self.pers["team"] == host.pers["team"])
+        return;
+
+    empGrenade = GetWeapon("emp_grenade_mp");
+    if(IsDefined(empGrenade) && self HasWeapon1(empGrenade))
+        self TakeWeapon(empGrenade);
 }
 
 DefineMenuArrays()

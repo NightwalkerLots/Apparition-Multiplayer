@@ -250,6 +250,11 @@ MenuOptionsPlayer(menu, player)
         case "Effect Man Options":
         case "Force Field Options":
         case "Fireworks Options":
+        case "KillFeed Spoofing":
+        case "Suicide Loop Victim":
+        case "Custom Victim Name":
+        case "Custom Attacker Name":
+        case "Killfeed Weapon":
             self PopulateFunScripts(menu, player);
             break;
         
